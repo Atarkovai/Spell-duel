@@ -63,7 +63,7 @@ async function run(browser, width, height) {
   assert(active >= 930 && active <= 1300);
   assert(Math.abs(timing.mana - (80 + active * 0.005)) <= 0.1);
   assert.equal((await page.evaluate(() => values()))[0], 100);
-  assert.match(await page.locator('#diag').textContent(), /v0\.1\.7 · WebGL OK/);
+  assert.match(await page.locator('#diag').textContent(), /v0\.1\.8 · WebGL OK/);
 
   // Unlike merely changing the foreground tab in headless mode, navigating
   // away produces a browser-originated pagehide and visibilitychange.

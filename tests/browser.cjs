@@ -1,48 +1,9 @@
 // Optional Playwright integration test. Serve the real single-file game in
 // memory and send touch input through Chromium, without exposing game state.
 const assert = require('node:assert/strict');
-const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const { openGame, bothOrientations, stroke, instrument } = require('./chromium.cjs');
 
-const url = 'https://spell-duel.test/';
-const html = fs.readFileSync(path.join(__dirname, '../index.html'), 'utf8');
-const threeUrl = 'https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js';
-
-function instrument() {
-  // Run frames explicitly so touch dispatch latency cannot affect combat.
-  let now = 1000, queue = [];
-  performance.now = () => now;
-  window.requestAnimationFrame = fn => queue.push(fn);
-  window.tick = delta => {
-    now += delta;
-    const batch = queue;
-    queue = [];
-    if (batch.length !== 1) throw Error('Expected one game loop');
-    batch[0](now);
-  };
-
-  // Three.js announces the live scene and renderer to its devtools.
-  window.__THREE_DEVTOOLS__ = new EventTarget();
-  __THREE_DEVTOOLS__.addEventListener('observe', ({ detail }) => {
-    if (detail.isScene) window.scene = detail;
-    if (detail.isWebGLRenderer) window.renderer = detail;
-  });
-  window.stats = () => ({
-    hp: document.getElementById('hp').value,
-    mp: document.getElementById('mana').value,
-    enemy: document.getElementById('enemy').value,
-    msg: document.getElementById('msg').textContent,
-    shots: scene.children.filter(m => m.geometry?.parameters.radius === 0.23).length,
-    shield: scene.children.find(m => m.geometry?.parameters.radius === 1.5).visible,
-  });
-}
-
-function stroke(...points) {
-  return [points[0], ...points.slice(1).flatMap((end, i) =>
-    Array.from({ length: 5 }, (_, j) =>
-      end.map((v, k) => points[i][k] + (v - points[i][k]) * (j + 1) / 5)))];
-}
 function circle(fraction = 1) {
   return Array.from({ length: 25 }, (_, i) => {
     const a = 0.71 + fraction * i * Math.PI / 12;
@@ -65,32 +26,12 @@ const invalid = {
 };
 
 async function run(browser, width, height) {
-  const page = await browser.newPage({
-    viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 2,
-  });
-  const errors = [];
-  page.on('pageerror', e => errors.push(e.message));
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
-  await page.route(url, route => route.fulfill({ body: html, contentType: 'text/html;charset=utf-8' }));
-  if (process.env.THREE_FILE) {
-    await page.route(threeUrl, route => route.fulfill({
-      path: process.env.THREE_FILE, contentType: 'application/javascript',
-      headers: { 'access-control-allow-origin': '*' },
-    }));
-  }
-  await page.addInitScript(instrument);
-  await page.goto(url);
-  await page.waitForFunction(() => !document.querySelector('#play').disabled, null, { polling: 50 });
-
+  const { page, errors, tap, send } = await openGame(browser, width, height, instrument);
   const frame = dt => page.evaluate(ms => { tick(ms); return stats(); }, dt);
   await frame(0);
-  assert.equal(await page.title(), 'Spell Duel v0.1.5');
-  assert.match(await page.locator('#start').innerText(), /v0\.1\.5/);
-  assert.match(await page.locator('#diag').innerText(), /v0\.1\.5 · WebGL OK/);
-  async function tap(selector) {
-    const r = await page.locator(selector).boundingBox();
-    await page.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
-  }
+  assert.equal(await page.title(), 'Spell Duel v0.1.6');
+  assert.match(await page.locator('#start').innerText(), /v0\.1\.6/);
+  assert.match(await page.locator('#diag').innerText(), /v0\.1\.6 · WebGL OK/);
   await tap('#play');
   const initial = { hp: 100, mp: 100, enemy: 100, msg: 'Нарисуй руну', shots: 0, shield: false };
   assert.deepEqual(await frame(0), initial);
@@ -106,24 +47,19 @@ async function run(browser, width, height) {
   }
 
   const pad = await page.locator('#pad').boundingBox();
-  const client = await page.context().newCDPSession(page);
   let id = 0;
   async function draw(points) {
     id++;
     for (const [i, [dx, dy]] of points.entries()) {
       const x = Math.round(pad.x + pad.width / 2 + dx);
       const y = Math.round(pad.y + pad.height / 2 + dy);
-      await client.send('Input.dispatchTouchEvent', {
-        type: i ? 'touchMove' : 'touchStart', touchPoints: [{ id, x, y }],
-      });
+      await send(i ? 'touchMove' : 'touchStart', { id, x, y });
     }
-    await client.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await send('touchEnd');
     return frame(0);
   }
-  // Isolate cases without generating a double tap immediately after a
-  // fast stroke. Test a real touchscreen restart separately at the end.
   async function reset() {
-    await page.evaluate(() => document.getElementById('restart').click());
+    await tap('#restart');
     assert.deepEqual(await frame(0), initial);
   }
 
@@ -170,8 +106,6 @@ async function run(browser, width, height) {
   assert.deepEqual(await draw(bolt), { ...early, msg: 'Подожди немного' });
   const ready = await frame(1);
   assert.deepEqual(await draw(bolt), { ...ready, mp: ready.mp - 30, shots: 2, msg: 'Фульгур!' });
-  // Allow the browser's native swipe gesture to end before tapping.
-  await page.waitForTimeout(1200);
   await tap('#restart');
   await page.waitForFunction(() => document.getElementById('msg').textContent === 'Нарисуй руну',
     null, { polling: 25, timeout: 2000 });
@@ -182,15 +116,7 @@ async function run(browser, width, height) {
   await page.close();
 }
 
-(async () => {
-  const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH });
-  try {
-    await run(browser, 360, 800);
-    await run(browser, 800, 360);
-  } finally {
-    await browser.close();
-  }
-})().catch(error => {
+bothOrientations(run).catch(error => {
   console.error(error);
   process.exitCode = 1;
 });

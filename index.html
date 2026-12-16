@@ -1,9 +1,139 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Spell Duel v0.1.5</title><style>*{box-sizing:border-box}body{margin:0;background:#18142d;color:white;font:16px system-ui}#world{position:fixed;inset:0;overflow:hidden}#world canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:12px 12px 40px}.stats{display:flex;justify-content:space-between;gap:12px}.stats div{width:40%;background:#211b35cc;padding:8px;border-radius:12px}progress{width:100%;accent-color:#65d6a0}#mana{accent-color:#69baff}#enemy{accent-color:#ff7979}#bottom{pointer-events:auto;align-self:center;width:min(95vw,440px);background:#211b35dd;border-radius:16px;padding:8px;text-align:center}#pad{width:100%;height:clamp(75px,17dvh,135px);touch-action:none;background:#100d23aa;border:1px solid #a58bdc;border-radius:12px;display:block}button{background:#6849a6;color:white;border:0;border-radius:9px;padding:9px;margin:3px;font:inherit}#msg{min-height:24px}small{font-size:12px}#start{position:fixed;inset:0;background:#19132de8;display:grid;place-content:center;text-align:center;padding:24px;z-index:3}#start button{padding:16px} @media(orientation:landscape){#bottom{width:min(42vw,340px);align-self:flex-end}#pad{height:23dvh}}</style><div id="world"></div><div id="hud"><div class="stats"><div>Ты <span id="hpText"></span><progress id="hp" max="100" value="100"></progress>Мана <span id="mpText"></span><progress id="mana" max="100" value="100"></progress></div><div>Соперник <span id="enemyText"></span><progress id="enemy" max="100" value="100"></progress></div></div><section id="bottom"><div id="msg">Нарисуй руну</div><small>△ Игнис · ○ Протего · ϟ Фульгур · V Вита</small><canvas id="pad"></canvas><button id="restart">Заново</button></section></div><div id="start"><h1>Spell Duel</h1><p>Магическая дуэль · v0.1.5</p><p>Рисуй символ одним движением.<br>Щит защищает от атак, V лечит.</p><button id="play" disabled>Загрузка 3D…</button><small id="load">Требуется интернет для загрузки Three.js.</small></div><div id="diag" style="position:fixed;top:42%;left:8px;right:8px;z-index:9;background:#161329;color:#fff;padding:8px;font:12px monospace;pointer-events:none;white-space:pre-wrap">v0.1.5 · загрузка JS</div><script>window.report=function(s){document.getElementById('diag').textContent='v0.1.5 · '+s};window.addEventListener('error',e=>report('JS: '+e.message));window.addEventListener('unhandledrejection',e=>report('Promise: '+e.reason));</script><script type="module">
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1"><title>Spell Duel v0.1.6</title><style>*{box-sizing:border-box}body{margin:0;background:#18142d;color:white;font:16px system-ui}#world{position:fixed;inset:0;overflow:hidden}#world canvas{display:block;width:100%;height:100%}#hud{position:fixed;inset:0;pointer-events:none;display:flex;flex-direction:column;justify-content:space-between;padding:12px 12px 40px}.stats{display:flex;justify-content:space-between;gap:12px}.stats div{width:40%;background:#211b35cc;padding:8px;border-radius:12px}progress{width:100%;accent-color:#65d6a0}#mana{accent-color:#69baff}#enemy{accent-color:#ff7979}#bottom{pointer-events:auto;align-self:center;width:min(95vw,440px);background:#211b35dd;border-radius:16px;padding:8px;text-align:center}#pad{width:100%;height:clamp(75px,17dvh,135px);touch-action:none;background:#100d23aa;border:1px solid #a58bdc;border-radius:12px;display:block}button{background:#6849a6;color:white;border:0;border-radius:9px;padding:9px;margin:3px;font:inherit}#msg{min-height:24px}small{font-size:12px}#start{position:fixed;inset:0;background:#19132de8;display:grid;place-content:center;text-align:center;padding:24px;z-index:3}#start button{padding:16px} @media(orientation:landscape){#bottom{width:min(42vw,340px);align-self:flex-end}#pad{height:23dvh}}</style><div id="world"></div><div id="hud"><div class="stats"><div>Ты <span id="hpText"></span><progress id="hp" max="100" value="100"></progress>Мана <span id="mpText"></span><progress id="mana" max="100" value="100"></progress></div><div>Соперник <span id="enemyText"></span><progress id="enemy" max="100" value="100"></progress></div></div><section id="bottom"><div id="msg">Нарисуй руну</div><small>△ Игнис · ○ Протего · ϟ Фульгур · V Вита</small><canvas id="pad"></canvas><button id="restart">Заново</button></section></div><div id="start"><h1>Spell Duel</h1><p>Магическая дуэль · v0.1.6</p><p>Рисуй символ одним движением.<br>Щит защищает от атак, V лечит.</p><button id="play" disabled>Загрузка 3D…</button><small id="load">Требуется интернет для загрузки Three.js.</small></div><div id="diag" style="position:fixed;top:42%;left:8px;right:8px;z-index:9;background:#161329;color:#fff;padding:8px;font:12px monospace;pointer-events:none;white-space:pre-wrap">v0.1.6 · загрузка JS</div><script>window.report=function(s){document.getElementById('diag').textContent='v0.1.6 · '+s};window.addEventListener('error',e=>report('JS: '+e.message));window.addEventListener('unhandledrejection',e=>report('Promise: '+e.reason));</script><script type="module">
 try {
 const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
 report("Three.js загружен: "+T.REVISION);const $=id=>document.getElementById(id);const scene=new T.Scene();scene.background=new T.Color(0x8f9fdf);scene.fog=new T.Fog(0x8f9fdf,18,45);const camera=new T.PerspectiveCamera(65,innerWidth/innerHeight,.1,70);camera.position.set(0,2.1,7);camera.lookAt(0,1.8,-4);const renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:"default"});renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight);$('world').append(renderer.domElement);renderer.domElement.addEventListener('webglcontextlost',e=>{e.preventDefault();report('Потерян контекст WebGL');document.getElementById('msg').textContent='Потерян контекст 3D. Перезагрузи страницу.';});scene.add(new T.HemisphereLight(0xfff3df,0x65538e,2.4));const light=new T.DirectionalLight(0xffe5ba,2);light.position.set(5,9,4);scene.add(light);function mesh(g,c,x,y,z,parent=scene){let m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.8}));m.position.set(x,y,z);parent.add(m);return m}mesh(new T.CylinderGeometry(10,10,.5,48),0x7566a5,0,-.3,-3);for(let i=0;i<12;i++){let a=i*Math.PI/6,x=Math.cos(a)*9,z=-3+Math.sin(a)*9;if(z>2)continue;mesh(new T.CylinderGeometry(.45,.65,4,8),0xd8c5e7,x,2,z);mesh(new T.ConeGeometry(.8,1.2,8),0x6446a6,x,4.6,z)}for(let i=0;i<3;i++){let ring=mesh(new T.TorusGeometry(2+i*2,.035,6,64),0xf3cf83,0,.01,-3);ring.rotation.x=Math.PI/2}const mage=new T.Group();mage.position.z=-4;scene.add(mage);mesh(new T.ConeGeometry(.85,1.9,12),0x7435b5,0,1,0,mage);mesh(new T.SphereGeometry(.46,20,16),0xffc28d,0,2.1,0,mage);mesh(new T.CylinderGeometry(.83,.83,.12,24),0x40266e,0,2.48,0,mage);mesh(new T.ConeGeometry(.62,1.15,16),0x59339b,0,3,0,mage);for(let x of [-.16,.16])mesh(new T.SphereGeometry(.065,12,8),0x251a35,x,2.16,.42,mage);mesh(new T.CylinderGeometry(.055,.055,2.3,8),0x9b653a,.95,1.3,.2,mage);mesh(new T.SphereGeometry(.19,16,12),0xf8a5ff,.95,2.55,.2,mage);scene.add(camera);camera.updateMatrixWorld(true);for(let x of [-.27,.27]){let hand=mesh(new T.SphereGeometry(.19,16,12),0xffbd8b,x,-.43,-1.05,camera);hand.scale.set(1,1.4,1);let sleeve=mesh(new T.CylinderGeometry(.19,.23,.6,12),0x345da5,x,-.73,-.85,camera);sleeve.rotation.x=.7}const shieldMesh=mesh(new T.SphereGeometry(1.5,24,16),0x66cfff,0,1.8,5);shieldMesh.material.transparent=true;shieldMesh.material.opacity=.22;shieldMesh.visible=false;
-let hp=100,mp=100,enemy=100,active=false,shield=0,nextAttack=0,lastCast=0,shots=[],last=performance.now();function hud(){for(let [id,v] of [['hp',hp],['mana',mp],['enemy',enemy]])$(id).value=v;$('hpText').textContent=Math.ceil(hp);$('mpText').textContent=Math.floor(mp);$('enemyText').textContent=Math.ceil(enemy)}function msg(s){$('msg').textContent=s}function reset(){for(let s of shots){scene.remove(s.obj);s.obj.geometry.dispose();s.obj.material.dispose()}shots=[];hp=mp=enemy=100;shield=0;active=true;lastCast=0;nextAttack=performance.now()+3500;mage.visible=true;hud();msg('Нарисуй руну')}$('play').onclick=()=>{$('start').style.display='none';reset()};$('restart').onclick=reset;function projectile(from,to,color,damage,hostile){let obj=mesh(new T.SphereGeometry(.23,16,12),color,...from);obj.material.emissive.setHex(color);obj.material.emissiveIntensity=.7;shots.push({obj,from:new T.Vector3(...from),to:new T.Vector3(...to),start:performance.now(),damage,hostile})}const spells={triangle:['Игнис',20,25,0xff672b],circle:['Протего',15,0,0x55cfff],bolt:['Фульгур',30,35,0xbb77ff],v:['Вита',30,0,0x55ff99]};function cast(key){if(!active)return;let now=performance.now(),s=spells[key];if(!s){msg('Руна не распознана');return}if(now-lastCast<650){msg('Подожди немного');return}if(mp<s[1]){msg('Недостаточно маны');return}mp-=s[1];lastCast=now;msg(s[0]+'!');if(key==='circle')shield=now+2800;else if(key==='v')hp=Math.min(100,hp+20);else projectile([0,1.8,5],[0,1.6,-4],s[3],s[2],false);hud()}
-const pad=$('pad'),ctx=pad.getContext('2d');let points=[],drawing=false;function resize(){renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?75:65;camera.lookAt(0,1.8,-4);camera.updateProjectionMatrix();pad.width=pad.clientWidth*devicePixelRatio;pad.height=pad.clientHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}addEventListener('resize',resize);resize();function point(e){let r=pad.getBoundingClientRect();return [e.clientX-r.left,e.clientY-r.top]}function clear(){ctx.clearRect(0,0,pad.clientWidth,pad.clientHeight)}pad.onpointerdown=e=>{if(!active||drawing)return;drawing=true;pad.setPointerCapture(e.pointerId);clear();points=[point(e)];ctx.beginPath();ctx.moveTo(...points[0]);ctx.strokeStyle='#ffd08b';ctx.lineWidth=4;ctx.lineCap='round';ctx.lineJoin='round'};pad.onpointermove=e=>{if(!drawing)return;let p=point(e);points.push(p);ctx.lineTo(...p);ctx.stroke()};pad.onpointercancel=()=>{drawing=false;clear()};
+let hp=100,mp=100,enemy=100,active=false,shield=0,nextAttack=0,lastCast=0,shots=[],last=performance.now();function hud(){for(let [id,v] of [['hp',hp],['mana',mp],['enemy',enemy]])$(id).value=v;$('hpText').textContent=Math.ceil(hp);$('mpText').textContent=Math.floor(mp);$('enemyText').textContent=Math.ceil(enemy)}function msg(s){$('msg').textContent=s}function reset(){
+  input.cancel();
+  for(let s of shots){scene.remove(s.obj);s.obj.geometry.dispose();s.obj.material.dispose()}shots=[];hp=mp=enemy=100;shield=0;active=true;lastCast=0;nextAttack=performance.now()+3500;mage.visible=true;hud();msg('Нарисуй руну')}$('play').onclick=()=>{$('start').style.display='none';reset()};function projectile(from,to,color,damage,hostile){let obj=mesh(new T.SphereGeometry(.23,16,12),color,...from);obj.material.emissive.setHex(color);obj.material.emissiveIntensity=.7;shots.push({obj,from:new T.Vector3(...from),to:new T.Vector3(...to),start:performance.now(),damage,hostile})}const spells={triangle:['Игнис',20,25,0xff672b],circle:['Протего',15,0,0x55cfff],bolt:['Фульгур',30,35,0xbb77ff],v:['Вита',30,0,0x55ff99]};function cast(key){if(!active)return;let now=performance.now(),s=spells[key];if(!s){msg('Руна не распознана');return}if(now-lastCast<650){msg('Подожди немного');return}if(mp<s[1]){msg('Недостаточно маны');return}mp-=s[1];lastCast=now;msg(s[0]+'!');if(key==='circle')shield=now+2800;else if(key==='v')hp=Math.min(100,hp+20);else projectile([0,1.8,5],[0,1.6,-4],s[3],s[2],false);hud()}
+const pad = $('pad');
+const input = installInput(pad, $('restart'), () => active, points => cast(recognize(points)), reset);
+
+function installInput(pad, restart, canDraw, submit, restartDuel) {
+  const ctx = pad.getContext('2d');
+  const down = new Set();
+  let stroke = null;
+  let tap = null;
+
+  function inside(element, e) {
+    const r = element.getBoundingClientRect();
+    return e.clientX >= r.left && e.clientX < r.right && e.clientY >= r.top && e.clientY < r.bottom;
+  }
+
+  function point(e) {
+    const r = pad.getBoundingClientRect();
+    return [e.clientX - r.left, e.clientY - r.top];
+  }
+
+  function release(id) {
+    if (pad.hasPointerCapture(id)) pad.releasePointerCapture(id);
+  }
+
+  // Discard the owner before releasing capture. A later up/lost event cannot
+  // finish a discarded stroke. Keep contacts until their own up or cancel.
+  function cancel() {
+    tap = null;
+    if (!stroke) return;
+    const id = stroke.id;
+    stroke = null;
+    ctx.clearRect(0, 0, pad.clientWidth, pad.clientHeight);
+    ctx.beginPath();
+    release(id);
+  }
+
+  // Observe the whole document: the other finger can land outside the pad.
+  // Leave normal browser handling (including button activation) intact.
+  window.addEventListener('pointerdown', e => {
+    if (down.has(e.pointerId)) return;
+    down.add(e.pointerId);
+    if (down.size > 1) cancel();
+    if (e.target !== pad) return;
+    if (!canDraw() || down.size !== 1 || !e.isPrimary || e.button !== 0 || !inside(pad, e)) {
+      release(e.pointerId);
+      return;
+    }
+    pad.setPointerCapture(e.pointerId);
+    stroke = { id: e.pointerId, points: [point(e)] };
+    ctx.beginPath();
+    ctx.moveTo(...stroke.points[0]);
+    ctx.strokeStyle = '#ffd08b';
+    ctx.lineWidth = 4;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+  }, true);
+
+  function valid(e) {
+    return canDraw() && down.size === 1 && pad.hasPointerCapture(e.pointerId) && inside(pad, e);
+  }
+
+  pad.onpointermove = e => {
+    if (stroke?.id !== e.pointerId) return;
+    if (!valid(e)) return cancel();
+    const p = point(e);
+    stroke.points.push(p);
+    ctx.lineTo(...p);
+    ctx.stroke();
+  };
+
+  function finish(e) {
+    if (stroke?.id !== e.pointerId) return;
+    const points = valid(e) ? stroke.points : null;
+    cancel();
+    if (points) submit(points);
+  }
+
+  function abortOwner(e) {
+    if (stroke?.id === e.pointerId) cancel();
+  }
+  pad.onlostpointercapture = pad.onpointerleave = abortOwner;
+  window.addEventListener('pointercancel', e => {
+    down.delete(e.pointerId);
+    abortOwner(e);
+  }, true);
+  window.addEventListener('pointerup', e => {
+    down.delete(e.pointerId);
+    abortOwner(e); // Also handle release outside the pad after losing capture.
+  });
+
+  // A backgrounded page can miss the final up. A remaining secondary touch
+  // is still excluded by isPrimary when the page becomes visible again.
+  function suspend() {
+    cancel();
+    down.clear();
+  }
+  window.addEventListener('blur', suspend);
+  window.addEventListener('pagehide', suspend);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) suspend(); });
+  window.addEventListener('orientationchange', cancel);
+  window.screen.orientation?.addEventListener('change', cancel);
+
+  // After a swipe Chromium can deliver a complete tap without a click.
+  // Use one activation path per modality, keeping keyboard/mouse clicks native.
+  restart.onpointerdown = e => {
+    if (e.pointerType === 'touch') tap = { id: e.pointerId, x: e.clientX, y: e.clientY };
+  };
+  function isTap(e) {
+    return inside(restart, e) && Math.hypot(e.clientX - tap.x, e.clientY - tap.y) <= 10;
+  }
+  restart.onpointermove = e => {
+    if (tap?.id === e.pointerId && !isTap(e)) tap = null;
+  };
+  restart.onpointercancel = restart.onlostpointercapture = e => {
+    if (tap?.id === e.pointerId) tap = null;
+  };
+  restart.onpointerup = e => {
+    if (tap?.id !== e.pointerId) return;
+    const activate = isTap(e);
+    tap = null;
+    if (activate) restartDuel();
+  };
+  restart.onclick = e => {
+    if (e.pointerType !== 'touch' && !e.sourceCapabilities?.firesTouchEvents) restartDuel();
+  };
+
+  return { cancel, finish };
+}
+
+function resize(){input.cancel();const ctx=pad.getContext('2d');renderer.setSize(innerWidth,innerHeight);camera.aspect=innerWidth/innerHeight;camera.fov=camera.aspect<1?75:65;camera.lookAt(0,1.8,-4);camera.updateProjectionMatrix();pad.width=pad.clientWidth*devicePixelRatio;pad.height=pad.clientHeight*devicePixelRatio;ctx.setTransform(devicePixelRatio,0,0,devicePixelRatio,0,0)}addEventListener('resize',resize);resize();
 function norm(points, closed = false) {
   // An open stroke needs both endpoints. A loop needs the seam only once.
   const path = closed ? [...points, points[0]] : points;
@@ -153,6 +283,9 @@ function recognize(p) {
   return key;
 }
 
-pad.onpointerup=()=>{if(!drawing)return;drawing=false;cast(recognize(points));clear()};let frames=0;function loop(now){try{let dt=Math.min(.1,(now-last)/1000);last=now;mage.position.y=Math.sin(now*.003)*.07;shieldMesh.visible=active&&now<shield;if(active){mp=Math.min(100,mp+5*dt);if(now>=nextAttack){nextAttack=now+2800+Math.random()*1600;projectile([0,2,-4],[0,1.8,5],0xff4488,12,true);msg('Противник атакует!')}for(let i=shots.length-1;i>=0;i--){let s=shots[i],t=Math.min(1,(now-s.start)/950);s.obj.position.lerpVectors(s.from,s.to,t);if(t===1){if(s.hostile){if(now<shield)msg('Щит отразил атаку!');else hp=Math.max(0,hp-s.damage)}else enemy=Math.max(0,enemy-s.damage);scene.remove(s.obj);s.obj.geometry.dispose();s.obj.material.dispose();shots.splice(i,1)}}if(hp<=0||enemy<=0){active=false;msg(hp<=0?'Поражение. Попробуй снова!':'Победа!');if(enemy<=0)mage.visible=false}hud()}scene.updateMatrixWorld(true);renderer.render(scene,camera);if(++frames===1||frames%120===0){report("WebGL OK | кадры: "+frames+" | вызовов отрисовки: "+renderer.info.render.calls+" | "+renderer.domElement.width+"×"+renderer.domElement.height);document.getElementById("diag").style.top="auto";document.getElementById("diag").style.bottom="2px";}requestAnimationFrame(loop);}catch(e){report("Ошибка кадра: "+e.message);console.error(e);}}requestAnimationFrame(loop);$('play').disabled=false;$('play').textContent='Начать дуэль';$('load').textContent='';
+pad.onpointerup = input.finish;
+let frames=0;function loop(now){try{let dt=Math.min(.1,(now-last)/1000);last=now;mage.position.y=Math.sin(now*.003)*.07;shieldMesh.visible=active&&now<shield;if(active){mp=Math.min(100,mp+5*dt);if(now>=nextAttack){nextAttack=now+2800+Math.random()*1600;projectile([0,2,-4],[0,1.8,5],0xff4488,12,true);msg('Противник атакует!')}for(let i=shots.length-1;i>=0;i--){let s=shots[i],t=Math.min(1,(now-s.start)/950);s.obj.position.lerpVectors(s.from,s.to,t);if(t===1){if(s.hostile){if(now<shield)msg('Щит отразил атаку!');else hp=Math.max(0,hp-s.damage)}else enemy=Math.max(0,enemy-s.damage);scene.remove(s.obj);s.obj.geometry.dispose();s.obj.material.dispose();shots.splice(i,1)}}if(hp<=0||enemy<=0){active=false;
+  input.cancel();
+  msg(hp<=0?'Поражение. Попробуй снова!':'Победа!');if(enemy<=0)mage.visible=false}hud()}scene.updateMatrixWorld(true);renderer.render(scene,camera);if(++frames===1||frames%120===0){report("WebGL OK | кадры: "+frames+" | вызовов отрисовки: "+renderer.info.render.calls+" | "+renderer.domElement.width+"×"+renderer.domElement.height);document.getElementById("diag").style.top="auto";document.getElementById("diag").style.bottom="2px";}requestAnimationFrame(loop);}catch(e){report("Ошибка кадра: "+e.message);console.error(e);}}requestAnimationFrame(loop);$('play').disabled=false;$('play').textContent='Начать дуэль';$('load').textContent='';
 } catch(e) {report("Ошибка запуска: "+e.message);document.getElementById('load').textContent='Ошибка 3D: '+e.message+'. Открой игру через HTTPS в Chrome.'; document.getElementById('play').textContent='3D недоступно'; console.error(e);}
 </script></html>

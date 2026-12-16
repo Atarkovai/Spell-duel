@@ -153,7 +153,11 @@ async function run(browser, width, height) {
   async function battle(interrupt) {
     await fresh();
     assert.deepEqual(await cast(), fired);
-    const attack = await frame(3500);
+    // 5 mana/s: the first unit takes 200 ms. The old two-frame cap
+    // incorrectly returned only 81 even at 4450 ms.
+    assert.equal((await frame(200)).mp, 81);
+    const attack = await frame(3300);
+    assert.equal(attack.mp, 97.5);
     if (interrupt) {
       await hold();
       await send('touchCancel');
@@ -162,7 +166,7 @@ async function run(browser, width, height) {
   }
   const control = await battle(false);
   assert.deepEqual(control[1], {
-    ...initial, enemy: 75, hp: 88, mp: 81, msg: 'Противник атакует!',
+    ...initial, enemy: 75, hp: 88, mp: 100, msg: 'Противник атакует!',
   });
   assert.deepEqual(await battle(true), control);
   console.log('PASS', width, 'control with bot damage and mana regeneration');
@@ -191,11 +195,15 @@ async function run(browser, width, height) {
         assert.equal((await cast()).msg, 'Игнис!');
       }
     } else {
-      for (let i = 0; i < 8; i++) {
-        await frame(4400);
-        await frame(950);
+      // Find the ninth in-flight shot without assuming bot deadlines
+      // slide to the next rendered frame. 500 ms is shorter than its flight.
+      for (let hit = 0; hit <= 8; hit++) {
+        let attack;
+        for (let i = 0; i < 9 && !attack?.shots; i++) attack = await frame(500);
+        assert.equal(attack.shots, 1);
+        assert.equal(attack.hp, 100 - 12 * hit);
+        if (hit < 8) assert.equal((await frame(950)).hp, 100 - 12 * (hit + 1));
       }
-      assert.equal((await frame(4400)).hp, 4);
     }
     await hold();
     assert.deepEqual(await inspect(), { ink: true, captured: true });

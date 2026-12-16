@@ -147,3 +147,48 @@ const invalid = {
 for (const [name, trace] of Object.entries(invalid)) {
   bothWays('reject ' + name, trace, null);
 }
+
+// Independent validation, added after freezing the classifier in 5c5cf0c.
+// Start between vertices, vary speed, rotate, add jitter and round to pixels.
+function validationTrace(shape, seed) {
+  let state = seed;
+  const random = () => {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    return state / 2 ** 32;
+  };
+  const size = 52 + random() * 55;
+  const rotation = random() * Math.PI;
+  const cos = Math.cos(rotation), sin = Math.sin(rotation);
+  const phase = random();
+  const count = 30 + Math.floor(random() * 61);
+  const speed = 1 + 0.6 * random();
+  const extent = shape === 'arc' ? 0.69 : 1 - 0.024 * random();
+  const vertices = shape === 'triangle'
+    ? [[-0.5, 0.4], [-0.08, -0.53], [0.48, 0.46]]
+    : [[-0.5, -0.4], [0.5, -0.4], [0.5, 0.4], [-0.5, 0.4]];
+
+  return Array.from({ length: count + 1 }, (_, i) => {
+    const t = (phase + extent * (i / count) ** speed) % 1;
+    const angle = 2 * Math.PI * t;
+    let x = 0.51 * Math.cos(angle), y = 0.48 * Math.sin(angle);
+    if (shape === 'eight') y = 0.35 * Math.sin(2 * angle);
+    if (shape === 'triangle' || shape === 'rectangle') {
+      const pos = t * vertices.length, j = Math.floor(pos);
+      const [ax, ay] = vertices[j], [bx, by] = vertices[(j + 1) % vertices.length];
+      x = ax + (bx - ax) * (pos - j);
+      y = ay + (by - ay) * (pos - j);
+    }
+    return [
+      Math.round(125 + size * (x * cos - y * sin) + 2.4 * random() - 1.2),
+      Math.round(340 + size * (x * sin + y * cos) + 2.4 * random() - 1.2),
+    ];
+  });
+}
+
+for (let i = 0; i < 24; i++) {
+  const seed = 0x15c0de + i * 7919;
+  bothWays('independent triangle ' + i, validationTrace('triangle', seed), 'triangle');
+  bothWays('independent circle ' + i, validationTrace('circle', seed), 'circle');
+  const invalidShape = ['arc', 'rectangle', 'eight'][i % 3];
+  bothWays('independent reject ' + invalidShape + ' ' + i, validationTrace(invalidShape, seed), null);
+}

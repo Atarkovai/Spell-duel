@@ -84,7 +84,7 @@ function recognizeLoop(points) {
       peaks.push(i);
     }
   }
-  // Allow one mild bend on a noisy circle, but no sharp corners or polygons.
+  // Allow one mild bend on a noisy circle, but reject sharp or repeated bends.
   if (roundness >= 0.93 && peaks.length <= 1 && corners.every(c => c.cosine >= 0.5)) return 'circle';
   if (roundness > 0.75 || peaks.length !== 3) return null;
   const [a, b, c] = peaks.map(i => ring[i]);

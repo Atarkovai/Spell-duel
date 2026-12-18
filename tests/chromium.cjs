@@ -3,9 +3,9 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { chromium } = require('playwright');
 
-async function openGame(browser, width, height, init, file = path.join(__dirname, '../index.html')) {
+async function openGame(browser, width, height, init, file = path.join(__dirname, '../index.html'), dpr = 2) {
   const page = await browser.newPage({
-    viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: 2,
+    viewport: { width, height }, isMobile: true, hasTouch: true, deviceScaleFactor: dpr,
   });
   const errors = [];
   page.on('pageerror', e => errors.push(e.message));

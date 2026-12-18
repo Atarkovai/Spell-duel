@@ -29,9 +29,9 @@ async function run(browser, width, height) {
   const { page, errors, tap, send } = await openGame(browser, width, height, instrument);
   const frame = dt => page.evaluate(ms => { tick(ms); return stats(); }, dt);
   await frame(0);
-  assert.equal(await page.title(), 'Spell Duel v0.1.7');
-  assert.match(await page.locator('#start').innerText(), /v0\.1\.7/);
-  assert.match(await page.locator('#diag').innerText(), /v0\.1\.7 · WebGL OK/);
+  assert.equal(await page.title(), 'Spell Duel v0.1.8');
+  assert.match(await page.locator('#start').innerText(), /v0\.1\.8/);
+  assert.match(await page.locator('#diag').innerText(), /v0\.1\.8 · WebGL OK/);
   await tap('#play');
   const initial = { hp: 100, mp: 100, enemy: 100, msg: 'Нарисуй руну', shots: 0, shield: false };
   assert.deepEqual(await frame(0), initial);

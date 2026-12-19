@@ -14,6 +14,10 @@ async function openGame(browser, width, height, init, file = path.join(__dirname
   await page.route(url, route => route.fulfill({
     body: fs.readFileSync(file, 'utf8'), contentType: 'text/html;charset=utf-8',
   }));
+  // Serve the relative arena script next to the HTML under test.
+  await page.route(url + 'moon-tower.js', route => route.fulfill({
+    path: path.resolve(path.dirname(file), 'moon-tower.js'), contentType: 'application/javascript',
+  }));
   if (process.env.THREE_FILE) {
     await page.route('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js',
       route => route.fulfill({

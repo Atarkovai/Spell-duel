@@ -2,7 +2,7 @@
 <html lang="ru">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
-<title>Spell Duel v0.1.9</title>
+<title>Spell Duel v0.2.0</title>
 <style>
 * { box-sizing: border-box }
 :root {
@@ -176,7 +176,7 @@ progress::-moz-progress-bar { border-radius: 5px; background: var(--fill) }
       <svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 16v-5m0-3V7.8"/></svg>
     </button>
   </header>
-  <div id="diag" hidden>v0.1.9 · загрузка JS</div>
+  <div id="diag" hidden>v0.2.0 · загрузка JS</div>
   <section id="bottom">
     <div id="msg" role="status">Нарисуй руну</div>
     <canvas id="pad" aria-label="Поле для рисования рун"></canvas>
@@ -191,7 +191,7 @@ progress::-moz-progress-bar { border-radius: 5px; background: var(--fill) }
     <div class="brand">
       <svg class="crest" aria-hidden="true" viewBox="0 0 98 28"><path d="M1 14h27m42 0h27M49 1Q47 12 37 14q10 2 12 13 2-11 12-13Q51 12 49 1ZM31 10l3 4-3 4-3-4Zm36 0 3 4-3 4-3-4Z"/></svg>
       <h1>Spell Duel</h1>
-      <p class="edition">Магическая дуэль · v0.1.9</p>
+      <p class="edition">Магическая дуэль · v0.2.0</p>
     </div>
     <div class="intro">
       <p>Рисуй руну одним движением.<br>Круг защищает, V лечит.</p>
@@ -208,6 +208,7 @@ progress::-moz-progress-bar { border-radius: 5px; background: var(--fill) }
   </section>
 </div>
 </main>
+<script src="./moon-tower.js"></script>
 <script>
 function toggleDiagnostics() {
   const diag = document.getElementById('diag');
@@ -216,10 +217,15 @@ function toggleDiagnostics() {
 }
 // Keep the switch usable even if the Three.js import fails.
 document.getElementById('diagToggle').onclick = toggleDiagnostics;
-window.report=function(s){document.getElementById('diag').textContent='v0.1.9 · '+s};window.addEventListener('error',e=>report('JS: '+e.message));window.addEventListener('unhandledrejection',e=>report('Promise: '+e.reason));</script><script type="module">
+window.report=function(s){document.getElementById('diag').textContent='v0.2.0 · '+s};window.addEventListener('error',e=>report('JS: '+e.message));window.addEventListener('unhandledrejection',e=>report('Promise: '+e.reason));</script><script type="module">
 try {
 const T=await import('https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js');
-report("Three.js загружен: "+T.REVISION);const $=id=>document.getElementById(id);const scene=new T.Scene();scene.background=new T.Color(0x8f9fdf);scene.fog=new T.Fog(0x8f9fdf,18,45);const camera=new T.PerspectiveCamera(65,innerWidth/innerHeight,.1,70);camera.position.set(0,2.1,7);camera.lookAt(0,1.8,-4);const renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:"default"});renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight,false);$('world').append(renderer.domElement);scene.add(new T.HemisphereLight(0xfff3df,0x65538e,2.4));const light=new T.DirectionalLight(0xffe5ba,2);light.position.set(5,9,4);scene.add(light);function mesh(g,c,x,y,z,parent=scene){let m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.8}));m.position.set(x,y,z);parent.add(m);return m}mesh(new T.CylinderGeometry(10,10,.5,48),0x7566a5,0,-.3,-3);for(let i=0;i<12;i++){let a=i*Math.PI/6,x=Math.cos(a)*9,z=-3+Math.sin(a)*9;if(z>2)continue;mesh(new T.CylinderGeometry(.45,.65,4,8),0xd8c5e7,x,2,z);mesh(new T.ConeGeometry(.8,1.2,8),0x6446a6,x,4.6,z)}for(let i=0;i<3;i++){let ring=mesh(new T.TorusGeometry(2+i*2,.035,6,64),0xf3cf83,0,.01,-3);ring.rotation.x=Math.PI/2}const mage=new T.Group();mage.position.z=-4;scene.add(mage);mesh(new T.ConeGeometry(.85,1.9,12),0x7435b5,0,1,0,mage);mesh(new T.SphereGeometry(.46,20,16),0xffc28d,0,2.1,0,mage);mesh(new T.CylinderGeometry(.83,.83,.12,24),0x40266e,0,2.48,0,mage);mesh(new T.ConeGeometry(.62,1.15,16),0x59339b,0,3,0,mage);for(let x of [-.16,.16])mesh(new T.SphereGeometry(.065,12,8),0x251a35,x,2.16,.42,mage);mesh(new T.CylinderGeometry(.055,.055,2.3,8),0x9b653a,.95,1.3,.2,mage);mesh(new T.SphereGeometry(.19,16,12),0xf8a5ff,.95,2.55,.2,mage);scene.add(camera);camera.updateMatrixWorld(true);for(let x of [-.27,.27]){let hand=mesh(new T.SphereGeometry(.19,16,12),0xffbd8b,x,-.43,-1.05,camera);hand.scale.set(1,1.4,1);let sleeve=mesh(new T.CylinderGeometry(.19,.23,.6,12),0x345da5,x,-.73,-.85,camera);sleeve.rotation.x=.7}const shieldMesh=mesh(new T.SphereGeometry(1.5,24,16),0x66cfff,0,1.8,5);shieldMesh.material.transparent=true;shieldMesh.material.opacity=.22;shieldMesh.visible=false;
+report("Three.js загружен: "+T.REVISION);const $=id=>document.getElementById(id);const scene=new T.Scene();scene.background=new T.Color(0x101a35);scene.fog=new T.Fog(0x101a35,19,59);const camera=new T.PerspectiveCamera(65,innerWidth/innerHeight,.1,70);camera.position.set(0,2.1,7);camera.lookAt(0,1.8,-4);const renderer=new T.WebGLRenderer({antialias:false,alpha:false,powerPreference:"default"});renderer.setPixelRatio(1);renderer.setSize(innerWidth,innerHeight,false);$('world').append(renderer.domElement);scene.add(new T.HemisphereLight(0xecdfff,0x75548b,2.04));const light=new T.DirectionalLight(0xffd7ac,1.95);light.position.set(5,9,4);scene.add(light);function mesh(g,c,x,y,z,parent=scene){let m=new T.Mesh(g,new T.MeshStandardMaterial({color:c,roughness:.8}));m.position.set(x,y,z);parent.add(m);return m}
+const moonLight = new T.DirectionalLight(0x93caff, 2.6);
+moonLight.position.set(3, 4, -6);
+scene.add(moonLight);
+const tower = createMoonTower(T, scene);
+const mage=new T.Group();mage.position.z=-4;scene.add(mage);mesh(new T.ConeGeometry(.85,1.9,12),0x7435b5,0,1,0,mage);mesh(new T.SphereGeometry(.46,20,16),0xffc28d,0,2.1,0,mage);mesh(new T.CylinderGeometry(.83,.83,.12,24),0x40266e,0,2.48,0,mage);mesh(new T.ConeGeometry(.62,1.15,16),0x59339b,0,3,0,mage);for(let x of [-.16,.16])mesh(new T.SphereGeometry(.065,12,8),0x251a35,x,2.16,.42,mage);mesh(new T.CylinderGeometry(.055,.055,2.3,8),0x9b653a,.95,1.3,.2,mage);mesh(new T.SphereGeometry(.19,16,12),0xf8a5ff,.95,2.55,.2,mage);scene.add(camera);camera.updateMatrixWorld(true);for(let x of [-.27,.27]){let hand=mesh(new T.SphereGeometry(.19,16,12),0xffbd8b,x,-.43,-1.05,camera);hand.scale.set(1,1.4,1);let sleeve=mesh(new T.CylinderGeometry(.19,.23,.6,12),0x345da5,x,-.73,-.85,camera);sleeve.rotation.x=.7}const shieldMesh=mesh(new T.SphereGeometry(1.5,24,16),0x66cfff,0,1.8,5);shieldMesh.material.transparent=true;shieldMesh.material.opacity=.22;shieldMesh.visible=false;
 const flight = 950;
 const spells = {
   triangle: ['Игнис', 20, 25, 0xff672b],
@@ -230,7 +236,7 @@ const spells = {
 
 // All deadlines use milliseconds of active play. Input, frames and pause
 // sample the same monotonic source. No frame delta is added a second time.
-function createDuel(readTime, random) {
+function createDuel(readTime, random, effects) {
   const state = { phase: 'idle', time: 0, hp: 100, mp: 100, enemy: 100, shield: 0, shots: [] };
   let origin, nextAttack, lastCast, manaAfterCast;
 
@@ -262,6 +268,7 @@ function createDuel(readTime, random) {
       }
       while (shots.length && shots[0].start + flight === due) {
         const shot = shots.shift();
+        effects?.impact(shot, due, due < state.shield);
         if (!shot.hostile) state.enemy = Math.max(0, state.enemy - shot.damage);
         else if (due < state.shield) state.message = 'Щит отразил атаку!';
         else state.hp = Math.max(0, state.hp - shot.damage);
@@ -309,6 +316,7 @@ function createDuel(readTime, random) {
     if (key === 'circle') state.shield = state.time + 2800;
     else if (key === 'v') state.hp = Math.min(100, state.hp + 20);
     else state.shots.push({ start: state.time, color, damage, hostile: false });
+    effects?.cast(key, state.time);
   }
 
   function pause() {
@@ -325,7 +333,7 @@ function createDuel(readTime, random) {
   return { state, reset, update, cast, pause, resume };
 }
 
-const duel = createDuel(() => performance.now(), Math.random);
+const duel = createDuel(() => performance.now(), Math.random, tower);
 const { state } = duel;
 const visuals = new Map();
 const pad = $('pad');
@@ -347,6 +355,7 @@ function reset() {
 function startDuel() {
   restored = false;
   input.cancel();
+  tower.clear();
   duel.reset();
   syncBattle(true);
   updatePause();
@@ -354,7 +363,7 @@ function startDuel() {
 
 // Only projectiles still in flight need GPU resources after a missed frame.
 function syncBattle(forceMessage = false) {
-  if (state.phase === 'ended') input.cancel();
+  if (state.phase === 'ended') { input.cancel(); tower.clear(); }
   for (const id of ['hp', 'mana', 'enemy']) {
     const value = id === 'mana' ? state.mp : state[id];
     $(id).value = value;
@@ -738,11 +747,14 @@ function contextLost() {
   // Detach Three.js disposal listeners while they still belong to the old
   // context. Otherwise removing a restored projectile also deletes stale
   // buffers/VAOs. Its CPU geometry and material survive for the next render.
+  const resources = new Set();
   scene.traverse(obj => {
     if (!obj.isMesh) return;
-    obj.geometry.dispose();
-    obj.material.dispose();
+    resources.add(obj.geometry);
+    resources.add(obj.material);
+    if (obj.material.map) resources.add(obj.material.map);
   });
+  resources.forEach(resource => resource.dispose());
 }
 
 function failed(error) {
@@ -753,7 +765,8 @@ function failed(error) {
 }
 
 function render(probe = false) {
-  if (state.phase !== 'paused') mage.position.y = Math.sin(performance.now() * .003) * .07;
+  tower.update(state, camera, flight);
+  mage.position.y = Math.sin(state.time * .003) * .07;
   scene.updateMatrixWorld(true);
   renderer.render(scene, camera);
   if (probe) {
